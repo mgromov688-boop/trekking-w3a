@@ -519,31 +519,6 @@ section:nth-of-type(even)::after{left:-14vw;bottom:4%;background:radial-gradient
   </div>
 </section>
 
-<!-- ===================== TESTIMONIALS ===================== -->
-<section id="testimonials">
-  <div class="wrap">
-    <span class="eyebrow"><span class="dot"></span>Отзывы</span>
-    <h2 class="sec-title reveal-y">Что говорят инвесторы</h2>
-    <div class="tst-grid">
-      <div class="panel tst">
-        <div class="q">“</div>
-        <p class="body">У меня руководящая должность, постоянные совещания. Нет времени следить за протоколами и новостями. Хочу, чтобы капитал работал — с минимальным вовлечением с моей стороны.</p>
-        <div class="who"><span class="av">С</span><div><div class="nm">Сергей</div><div class="rl">руководитель строительного бизнеса, капитал $150K+</div></div></div>
-      </div>
-      <div class="panel tst">
-        <div class="q">“</div>
-        <p class="body">Мне нравится, что все деньги под моим контролем. Не хочу в фонд. С ментором удобно: он сам порисёрчил и предложил, а я принимаю решение.</p>
-        <div class="who"><span class="av">Д</span><div><div class="nm">Дмитрий</div><div class="rl">предприниматель, капитал $700K</div></div></div>
-      </div>
-      <div class="panel tst">
-        <div class="q">“</div>
-        <p class="body">За время работы с инвестициями в DeFi понял: нужен советник, которому доверяешь, но доступ к кошельку — только у тебя.</p>
-        <div class="who"><span class="av">Д</span><div><div class="nm">Денис</div><div class="rl">предприниматель, капитал $5M+</div></div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- ===================== PRICING ===================== -->
 <section id="pricing" class="price-sec">
   <div class="wrap">
@@ -698,9 +673,6 @@ section:nth-of-type(even)::after{left:-14vw;bottom:4%;background:radial-gradient
         gsap.from(pc,{scale:.82,opacity:0,y:60,duration:1,ease:'power3.out',scrollTrigger:{trigger:pc,start:'top 85%'}});
         gsap.to(pc,{y:-18,ease:'none',scrollTrigger:{trigger:pc,start:'top bottom',end:'bottom top',scrub:true}});
       }
-
-      // Testimonials: 3D cascade
-      gsap.from('#testimonials .tst',{rotateX:14,y:60,opacity:0,transformPerspective:900,duration:.8,stagger:.12,ease:'power3.out',scrollTrigger:{trigger:'#testimonials .tst-grid',start:'top 80%'}});
 
       ScrollTrigger.refresh();
     }
