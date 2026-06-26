@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Трекинг — Web3 Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A090D; --bg-2:#0E0C13;
+  --accent:#7C3AED; --accent-light:#A78BFA; --accent-deep:#5B21B6;
+  --accent-muted:rgba(124,58,237,.18);
+  --gold:#E8D9A8;
+  --text:#EDEAF2; --muted:rgba(237,234,242,.60); --faint:rgba(237,234,242,.40);
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.12);
+  --panel:rgba(255,255,255,.028);
+  --success:#4ADE80; --danger:#FF6B7A;
+  --r-card:16px; --r-pill:100px; --r-hero:22px;
+  --maxw:1140px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-size:17px; line-height:1.6; letter-spacing:-.01em;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+/* ============ ambient background (calm, deep, breathing lavender glows) ============ */
+.bg-field{position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--bg)}
+.bg-field::before,.bg-field::after{content:"";position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
+.bg-field::before{
+  width:60vw;height:60vw;left:-12vw;top:-10vw;
+  background:radial-gradient(circle,rgba(124,58,237,.30),rgba(124,58,237,0) 70%);
+  animation:breathe 14s ease-in-out infinite alternate;
+}
+.bg-field::after{
+  width:52vw;height:52vw;right:-14vw;bottom:6vw;
+  background:radial-gradient(circle,rgba(91,33,182,.26),rgba(91,33,182,0) 70%);
+  animation:breathe 18s ease-in-out infinite alternate-reverse;
+}
+@keyframes breathe{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(2vw,3vh,0) scale(1.12)}}
+/* film grain — turns flat black into material */
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;mix-blend-mode:overlay}
+.grain svg{width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){.bg-field::before,.bg-field::after{animation:none}}
+
+/* ============ layout ============ */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+section{position:relative;padding:120px 0}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--accent-light);
+  padding:8px 16px;border:1px solid var(--line-2);border-radius:var(--r-pill);
+  background:rgba(124,58,237,.07);backdrop-filter:blur(8px);margin-bottom:26px;
+}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent-light);box-shadow:0 0 10px var(--accent-light)}
+h1,h2,h3{font-weight:800;letter-spacing:-.03em;line-height:1.06}
+.sec-title{font-size:clamp(30px,4.2vw,50px);margin-bottom:18px}
+.sec-sub{font-size:clamp(16px,1.6vw,19px);color:var(--muted);max-width:620px;font-weight:400}
+.accent{color:var(--accent-light)}
+.glass-word{
+  background:rgba(124,58,237,.12);border:1px solid rgba(167,139,250,.25);
+  border-radius:10px;padding:0 .18em;
+}
+
+/* ============ HERO ============ */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:90px;padding-bottom:60px}
+.hero-brand{
+  position:absolute;top:34px;left:0;width:100%;
+}
+.hero-brand .wrap{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:-.02em;font-size:15px}
+.logo .mark{
+  width:30px;height:30px;border-radius:9px;
+  background:linear-gradient(135deg,var(--accent-light),var(--accent-deep));
+  display:grid;place-items:center;font-weight:900;font-size:15px;color:#fff;
+  box-shadow:0 6px 20px rgba(124,58,237,.45);
+}
+.hero-tag{font-size:13px;color:var(--faint);font-weight:500;letter-spacing:.02em}
+.hero h1{
+  font-size:clamp(42px,7.4vw,90px);font-weight:900;letter-spacing:-.045em;
+  margin:24px 0 28px;max-width:14ch;
+}
+.hero-lead{font-size:clamp(18px,2.1vw,24px);color:var(--muted);max-width:30ch;font-weight:400;line-height:1.45}
+.hero-lead b{color:var(--text);font-weight:600}
+.wmask{display:inline-block;overflow:hidden;vertical-align:top;padding:.02em 0}
+.winner{display:inline-block}
+.hero-foot{margin-top:54px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.scroll-hint{display:flex;align-items:center;gap:10px;color:var(--faint);font-size:13px;letter-spacing:.04em}
+.scroll-hint .mouse{width:22px;height:34px;border:1.6px solid var(--line-2);border-radius:12px;position:relative}
+.scroll-hint .mouse::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;border-radius:3px;background:var(--accent-light);transform:translateX(-50%);animation:wheel 1.6s ease-in-out infinite}
+@keyframes wheel{0%{opacity:0;transform:translate(-50%,0)}40%{opacity:1}100%{opacity:0;transform:translate(-50%,11px)}}
+
+/* ============ generic card ============ */
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);
+  backdrop-filter:blur(10px);position:relative;overflow:hidden;
+  transition:transform .45s cubic-bezier(.2,.7,.2,1),border-color .45s,background .45s;
+}
+.panel::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(167,139,250,.5),transparent);opacity:0;transition:opacity .45s}
+.panel:hover{transform:translateY(-5px);border-color:var(--line-2);background:rgba(255,255,255,.045)}
+.panel:hover::before{opacity:1}
+
+/* ============ FIT (для вас, если) ============ */
+.fit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:48px}
+.fit-item{display:flex;gap:16px;padding:24px 24px;align-items:flex-start}
+.fit-ic{flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;margin-top:1px}
+.fit-ic.yes{background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.3)}
+.fit-ic.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.3)}
+.fit-item p{font-size:16px;line-height:1.5;color:rgba(237,234,242,.86)}
+.fit-item.span2{grid-column:1 / -1}
+.fit-item.span2 .fit-ic.no{}
+
+/* ============ INCLUDES (что входит) ============ */
+.inc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.inc-card{padding:30px 26px 32px}
+.inc-ic{
+  width:50px;height:50px;border-radius:13px;display:grid;place-items:center;margin-bottom:20px;
+  background:rgba(124,58,237,.10);border:1px solid rgba(167,139,250,.22);color:var(--accent-light);
+}
+.inc-card h3{font-size:18px;font-weight:600;letter-spacing:-.02em;line-height:1.35;color:var(--text)}
+.inc-card .num{position:absolute;top:20px;right:22px;font-size:13px;font-weight:700;color:var(--faint);letter-spacing:.05em}
+
+/* ============ MENTORS (кто ведёт) ============ */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px;margin-bottom:46px}
+.stat{padding:34px 28px;text-align:left}
+.stat .v{font-size:clamp(34px,4.4vw,52px);font-weight:900;letter-spacing:-.04em;
+  background:linear-gradient(135deg,#fff 20%,var(--accent-light));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.stat .l{font-size:14.5px;color:var(--muted);margin-top:8px;line-height:1.4}
+.exp-head{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:22px}
+.exp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.exp{padding:22px 22px;display:flex;gap:14px;align-items:flex-start}
+.exp .d{flex:0 0 auto;width:8px;height:8px;border-radius:50%;margin-top:8px;background:var(--accent-light);box-shadow:0 0 10px rgba(167,139,250,.7)}
+.exp p{font-size:15px;line-height:1.45;color:rgba(237,234,242,.82)}
+.exp p b{color:var(--text);font-weight:600}
+
+/* ============ HOW (как устроен) — horizontal pinned ============ */
+.how-pin{position:relative}
+.how-track{display:flex;gap:24px;flex-wrap:nowrap;will-change:transform}
+.step{flex:0 0 clamp(300px,42vw,440px);padding:40px 36px;min-height:340px;display:flex;flex-direction:column}
+.step .sn{font-size:54px;font-weight:900;letter-spacing:-.04em;line-height:1;
+  background:linear-gradient(135deg,var(--accent-light),var(--accent-deep));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:auto}
+.step h3{font-size:24px;font-weight:700;letter-spacing:-.025em;margin:28px 0 14px}
+.step p{font-size:16px;color:var(--muted);line-height:1.55}
+.step .arrow{margin-top:20px;color:var(--accent-light);font-size:20px}
+.how-rail{margin-top:0}
+/* mobile fallback for steps = vertical grid */
+.how-grid-mob{display:none}
+
+/* ============ VS (сравнение) ============ */
+.vs-wrap{margin-top:48px;border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;background:var(--panel);backdrop-filter:blur(10px)}
+.vs-row{display:grid;grid-template-columns:1.1fr 1fr 1fr;align-items:center;border-bottom:1px solid var(--line)}
+.vs-row:last-child{border-bottom:none}
+.vs-row > div{padding:22px 26px}
+.vs-row .crit{font-weight:600;color:var(--text);font-size:15.5px}
+.vs-head{background:rgba(255,255,255,.02)}
+.vs-head > div{padding:24px 26px;font-weight:700;font-size:15px;letter-spacing:-.01em}
+.vs-col-trust{color:var(--muted)}
+.vs-col-track{position:relative;color:var(--accent-light);font-weight:800}
+.vs-col-track::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(124,58,237,.16),rgba(124,58,237,.05));pointer-events:none}
+.vs-cell{font-size:15px;color:var(--muted);display:flex;align-items:center;gap:11px;position:relative;z-index:1}
+.vs-cell.good{color:rgba(237,234,242,.92)}
+.vs-cell .mk{flex:0 0 auto;width:22px;height:22px;border-radius:7px;display:grid;place-items:center}
+.vs-cell .mk.x{background:rgba(255,107,122,.12);color:var(--danger)}
+.vs-cell .mk.v{background:rgba(74,222,128,.14);color:var(--success)}
+.vs-tagline{margin-top:30px;font-size:clamp(18px,2.2vw,24px);font-weight:600;letter-spacing:-.02em;color:var(--text);text-align:center;max-width:760px;margin-left:auto;margin-right:auto;line-height:1.4}
+.vs-tagline .accent{font-weight:800}
+
+/* ============ VALUE (ценность) ============ */
+.val-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:48px}
+.val{padding:32px 30px}
+.val h3{font-size:20px;font-weight:700;letter-spacing:-.025em;line-height:1.3;margin-bottom:14px;color:var(--text)}
+.val .ar{display:flex;gap:12px;align-items:flex-start;color:var(--muted);font-size:15.5px;line-height:1.5}
+.val .ar .a{color:var(--accent-light);font-weight:800;flex:0 0 auto}
+
+/* ============ RESULTS (результаты) ============ */
+.res-list{margin-top:48px;display:flex;flex-direction:column;gap:14px}
+.res{display:flex;gap:18px;align-items:center;padding:24px 28px}
+.res .dot{flex:0 0 auto;width:11px;height:11px;border-radius:50%;background:var(--accent-light);box-shadow:0 0 14px rgba(167,139,250,.8)}
+.res p{font-size:clamp(16px,1.9vw,20px);font-weight:500;letter-spacing:-.015em;color:rgba(237,234,242,.92)}
+
+/* ============ TESTIMONIALS (отзывы) ============ */
+.tst-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.tst{padding:34px 30px 30px;display:flex;flex-direction:column}
+.tst .q{font-size:42px;line-height:.4;color:var(--accent);font-weight:900;font-family:Georgia,serif;height:24px}
+.tst .body{font-size:16px;line-height:1.55;color:rgba(237,234,242,.88);margin:14px 0 26px;flex:1}
+.tst .who{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding-top:20px}
+.tst .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;
+  background:linear-gradient(135deg,var(--accent-light),var(--accent-deep));flex:0 0 auto}
+.tst .nm{font-weight:700;font-size:15.5px}
+.tst .rl{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.35}
+
+/* ============ PRICING ============ */
+.price-sec{padding-bottom:140px}
+.price-card{
+  max-width:600px;margin:54px auto 0;position:relative;border-radius:24px;overflow:hidden;
+  border:1.5px solid transparent;
+  background:
+    linear-gradient(rgba(14,12,20,.92),rgba(14,12,20,.92)) padding-box,
+    linear-gradient(135deg,rgba(167,139,250,.75),rgba(124,58,237,.12) 46%,rgba(167,139,250,.55)) border-box;
+  box-shadow:0 50px 130px -40px rgba(124,58,237,.65);
+}
+.price-inner{padding:42px 46px 46px;text-align:center;position:relative;
+  background:radial-gradient(120% 70% at 50% -8%,rgba(124,58,237,.20),transparent 62%)}
+.price-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gold);border:1px solid rgba(232,217,168,.3);background:rgba(232,217,168,.07);padding:7px 16px;border-radius:var(--r-pill);margin-bottom:26px}
+.price-term{font-size:20px;font-weight:600;color:var(--muted);letter-spacing:-.01em}
+.price-val{font-size:clamp(48px,8vw,76px);font-weight:900;letter-spacing:-.045em;margin:10px 0 6px;
+  background:linear-gradient(135deg,#fff 30%,var(--accent-light));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.price-note{font-size:15px;color:var(--muted);max-width:34ch;margin:0 auto 34px;line-height:1.5}
+.cta{display:inline-flex;align-items:center;gap:11px;padding:17px 38px;border-radius:var(--r-pill);
+  font-size:16px;font-weight:700;letter-spacing:-.01em;color:#fff;text-decoration:none;
+  background:linear-gradient(135deg,var(--accent-light),var(--accent));
+  box-shadow:0 14px 40px -10px rgba(124,58,237,.7);transition:transform .3s,box-shadow .3s}
+.cta:hover{transform:translateY(-3px);box-shadow:0 22px 56px -10px rgba(124,58,237,.85)}
+.price-contacts{margin-top:34px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.price-contacts .tg{display:inline-flex;align-items:center;gap:9px;color:var(--text);font-weight:600;font-size:15px}
+.price-contacts .handles{font-size:14px;color:var(--muted)}
+.price-contacts .handles a{color:var(--accent-light);text-decoration:none}
+
+/* footer brand */
+.foot{padding:46px 0 60px;border-top:1px solid var(--line);text-align:center;color:var(--faint);font-size:13px}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:981px){
+  section{padding:80px 0}
+  .wrap{padding:0 22px}
+  .fit-grid,.inc-grid,.exp-grid,.val-grid,.tst-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr;gap:14px}
+  .inc-grid{grid-template-columns:1fr}
+  .fit-item.span2{grid-column:auto}
+  .vs-row{grid-template-columns:1fr}
+  .vs-row > div{padding:14px 20px}
+  .vs-head{display:none}
+  .vs-row .crit{border-bottom:1px solid var(--line);font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);padding-bottom:10px}
+  .vs-col-trust::before{content:"Доверительное управление";display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:8px;font-weight:700}
+  .vs-col-track{background:linear-gradient(180deg,rgba(124,58,237,.14),rgba(124,58,237,.04))}
+  .vs-col-track::before{content:"Трекинг";position:static;display:block;background:none;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-light);margin-bottom:8px;font-weight:700}
+  /* horizontal steps -> vertical on mobile */
+  .how-pin{display:none}
+  .how-grid-mob{display:grid;grid-template-columns:1fr;gap:16px;margin-top:44px}
+  .price-card{padding:42px 26px 40px}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .hero h1{font-size:clamp(36px,11vw,52px)}
+  .exp-grid{grid-template-columns:1fr}
+}
+
+/* ============ section depth glows (visual hook) ============ */
+section{isolation:isolate}
+section::after{content:"";position:absolute;width:48vw;height:48vw;border-radius:50%;filter:blur(130px);pointer-events:none;z-index:-1;opacity:.6}
+section:nth-of-type(odd)::after{right:-14vw;top:6%;background:radial-gradient(circle,rgba(124,58,237,.13),transparent 70%)}
+section:nth-of-type(even)::after{left:-14vw;bottom:4%;background:radial-gradient(circle,rgba(91,33,182,.14),transparent 70%)}
+
+/* ============ mac-window dots (salesmax visual hook) ============ */
+.dots{display:flex;gap:7px;flex:0 0 auto}
+.dots i{width:11px;height:11px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#FF5F56}
+.dots i:nth-child(2){background:#FFBD2E}
+.dots i:nth-child(3){background:#27C93F}
+.pf-head{display:flex;align-items:center;gap:14px;padding:15px 20px;border-bottom:1px solid var(--line)}
+.pf-title{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+
+/* ============ HERO two-column + portfolio panel ============ */
+.hero-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:54px;align-items:center}
+.hero .hero-copy h1{font-size:clamp(38px,4.7vw,66px);max-width:15ch}
+.pf-panel{
+  border:1px solid var(--line-2);border-radius:var(--r-hero);overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  backdrop-filter:blur(14px);
+  box-shadow:0 44px 110px -42px rgba(124,58,237,.65),inset 0 1px 0 rgba(255,255,255,.06);
+}
+.pf-chart{position:relative;padding:24px 22px 8px}
+.pf-chart svg{width:100%;height:auto;display:block}
+.pf-float{position:absolute;right:20px;top:18px;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--success);display:flex;align-items:center;gap:7px}
+.pf-float::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--success);box-shadow:0 0 9px var(--success);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.pf-rows{padding:6px 22px 22px;display:flex;flex-direction:column}
+.pf-row{display:flex;align-items:center;justify-content:space-between;padding:14px 2px;border-top:1px solid var(--line);font-size:14.5px}
+.pf-row:first-child{border-top:none}
+.pf-row .k{color:var(--muted);display:flex;align-items:center;gap:11px}
+.pf-row .k .d{width:7px;height:7px;border-radius:50%;background:var(--accent-light);box-shadow:0 0 9px var(--accent-light)}
+.pf-row .v{color:var(--text);font-weight:600}
+.pf-row .v.good{color:var(--accent-light)}
+
+/* ============ PRICING plan card upgrade ============ */
+.price-card .pf-head{justify-content:flex-start;position:relative;z-index:2}
+.price-incl{list-style:none;margin:28px 0 32px;display:grid;gap:13px;text-align:left;max-width:440px;margin-left:auto;margin-right:auto}
+.price-incl li{display:flex;gap:13px;align-items:flex-start;font-size:14.5px;color:rgba(237,234,242,.84);line-height:1.45}
+.price-incl li .ck{flex:0 0 auto;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
+  background:rgba(124,58,237,.16);color:var(--accent-light);border:1px solid rgba(167,139,250,.30);font-size:12px;font-weight:700;margin-top:1px}
+
+@media (max-width:981px){
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .hero .hero-copy h1{font-size:clamp(36px,11vw,52px)}
+  .pf-panel{max-width:460px}
+  .price-inner{padding:32px 22px 38px}
+  .price-incl{max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="bg-field"></div>
+<div class="grain">
+<svg xmlns="http://www.w3.org/2000/svg"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+</div>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="hero-brand">
+    <div class="wrap">
+      <div class="logo"><span class="mark">W3</span><span>Web3 Academy</span></div>
+      <span class="hero-tag">DeFi · Управление капиталом</span>
+    </div>
+  </div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow" data-fade><span class="dot"></span>Трекинг</span>
+      <h1 id="heroline">Персональный советник по DeFi‑портфелю</h1>
+      <p class="hero-lead" data-fade>Без передачи доступа к активам. <b>Кошелёк всегда остаётся у вас.</b></p>
+      <div class="hero-foot" data-fade>
+        <div class="scroll-hint"><span class="mouse"></span><span>Листайте вниз</span></div>
+      </div>
+    </div>
+    <div class="hero-visual" data-fade>
+      <div class="pf-panel">
+        <div class="pf-head"><div class="dots"><i></i><i></i><i></i></div><span class="pf-title">Трекинг · сопровождение портфеля</span></div>
+        <div class="pf-chart">
+          <span class="pf-float">под контролем</span>
+          <svg viewBox="0 0 340 178" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs><linearGradient id="pfg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#A78BFA" stop-opacity=".42"/>
+              <stop offset="1" stop-color="#A78BFA" stop-opacity="0"/>
+            </linearGradient></defs>
+            <line x1="0" y1="45" x2="340" y2="45" stroke="rgba(255,255,255,.05)"/>
+            <line x1="0" y1="90" x2="340" y2="90" stroke="rgba(255,255,255,.05)"/>
+            <line x1="0" y1="135" x2="340" y2="135" stroke="rgba(255,255,255,.05)"/>
+            <path d="M0,150 C40,142 64,121 96,116 S150,93 184,79 S252,53 300,41 L330,30 L330,178 L0,178 Z" fill="url(#pfg)"/>
+            <path d="M0,150 C40,142 64,121 96,116 S150,93 184,79 S252,53 300,41 L330,30" stroke="#A78BFA" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="330" cy="30" r="9" fill="#A78BFA" opacity=".28"/>
+            <circle cx="330" cy="30" r="4.5" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="pf-rows">
+          <div class="pf-row"><span class="k"><span class="d"></span>Рекомендации</span><span class="v">раз в 2 недели</span></div>
+          <div class="pf-row"><span class="k"><span class="d"></span>Доступ к активам</span><span class="v good">у вас</span></div>
+          <div class="pf-row"><span class="k"><span class="d"></span>Сигнал рынка</span><span class="v">оперативно</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== FIT ===================== -->
+<section id="fit">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span>Кому подходит</span>
+    <h2 class="sec-title reveal-y">Этот формат для вас, если:</h2>
+    <div class="fit-grid">
+      <div class="panel fit-item reveal-y"><span class="fit-ic yes">✓</span><p>Есть капитал в DeFi, но нет времени следить за рынком</p></div>
+      <div class="panel fit-item reveal-y"><span class="fit-ic yes">✓</span><p>Хотите понимать, что происходит с портфелем, но не готовы разбираться самостоятельно</p></div>
+      <div class="panel fit-item reveal-y"><span class="fit-ic yes">✓</span><p>Хотите регулярные советы по портфелю — без полноценного обучения</p></div>
+      <div class="panel fit-item reveal-y"><span class="fit-ic yes">✓</span><p>Не готовы отдавать кошелёк в управление, но нужен надёжный советник</p></div>
+      <div class="panel fit-item reveal-y"><span class="fit-ic yes">✓</span><p>Нужен регулярный профессиональный взгляд на ваш портфель раз в 2 недели</p></div>
+      <div class="panel fit-item reveal-y"><span class="fit-ic yes">✓</span><p>Хотите тратить на DeFi минимум времени, не теряя контроль</p></div>
+      <div class="panel fit-item span2 reveal-y"><span class="fit-ic no">✕</span><p>Формат не подходит, если вы только начинаете изучать DeFi — мы не обучаем базовым операциям в этом продукте, а работаем с уже сформированным портфелем</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== INCLUDES ===================== -->
+<section id="includes">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span>Состав программы</span>
+    <h2 class="sec-title reveal-y">Что входит в Трекинг?</h2>
+    <div class="inc-grid">
+      <div class="panel inc-card reveal-y"><span class="num">01</span>
+        <div class="inc-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+        <h3>Рекомендации по портфелю раз в 2 недели — в чате</h3>
+      </div>
+      <div class="panel inc-card reveal-y"><span class="num">02</span>
+        <div class="inc-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.05 5A5 5 0 0 1 19 8.95M15.05 1A9 9 0 0 1 23 8.94m-1 7.98v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+        <h3>Созвон с ментором раз в 2 месяца (30 минут)</h3>
+      </div>
+      <div class="panel inc-card reveal-y"><span class="num">03</span>
+        <div class="inc-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></div>
+        <h3>Персональный разбор вашего портфеля с учётом риск‑профиля и целей</h3>
+      </div>
+      <div class="panel inc-card reveal-y"><span class="num">04</span>
+        <div class="inc-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>
+        <h3>Оперативный сигнал, если рынок требует срочного действия</h3>
+      </div>
+      <div class="panel inc-card reveal-y"><span class="num">05</span>
+        <div class="inc-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.85 12.15 8.15-8.15M18 5l2 2M15 8l2 2"/></svg></div>
+        <h3>Кошелёк всегда остаётся у вас — вы не передаёте доступ к активам</h3>
+      </div>
+      <div class="panel inc-card reveal-y"><span class="num">06</span>
+        <div class="inc-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/></svg></div>
+        <h3>Вводный созвон 1 час — определение целей, разбор портфеля и подготовка стратегии на период подписки</h3>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MENTORS ===================== -->
+<section id="mentors">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span>Экспертиза</span>
+    <h2 class="sec-title reveal-y">Кто ведёт Трекинг</h2>
+    <p class="sec-sub reveal-y">Практикующие DeFi‑инвесторы с верифицированным опытом управления капиталом.</p>
+    <div class="stats">
+      <div class="panel stat reveal-y"><div class="v" data-count="100" data-suffix="M+" data-prefix="$">$100M+</div><div class="l">Совокупный капитал клиентов программы</div></div>
+      <div class="panel stat reveal-y"><div class="v">5–10+ лет</div><div class="l">Опыт в инвестициях</div></div>
+      <div class="panel stat reveal-y"><div class="v">5–9 лет</div><div class="l">Опыт в криптоактивах</div></div>
+    </div>
+    <div class="exp-head reveal-y">Экспертиза менторов</div>
+    <div class="exp-grid">
+      <div class="panel exp reveal-y"><span class="d"></span><p>Оценка рисков и управление капиталом в <b>lending‑протоколах</b> (Aave, Morpho, Fluid)</p></div>
+      <div class="panel exp reveal-y"><span class="d"></span><p>Стратегии доходности в <b>пулах ликвидности DEX</b> (Curve, Uniswap, Aerodrome)</p></div>
+      <div class="panel exp reveal-y"><span class="d"></span><p>Торговля <b>деривативами</b> (Pendle, Ethena, Hyperliquid)</p></div>
+      <div class="panel exp reveal-y"><span class="d"></span><p><b>Консенсус стейкинг и рестейкинг</b> стратегии (Ethereum, Solana, Eigenlayer)</p></div>
+      <div class="panel exp reveal-y"><span class="d"></span><p>Диверсификация через <b>токенизированные активы</b> и инсентив‑программы</p></div>
+      <div class="panel exp reveal-y"><span class="d"></span><p><b>Кросс‑чейн стратегии</b> и безопасное использование мостов</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== HOW (horizontal pinned) ===================== -->
+<section id="how">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span>Процесс</span>
+    <h2 class="sec-title reveal-y">Как устроен сервис</h2>
+  </div>
+  <div class="how-pin">
+    <div class="wrap"><div class="how-track">
+      <div class="panel step"><div class="sn">01</div><h3>Онбординг</h3><p>Вы рассказываете о своём портфеле и целях — ментор изучает вашу ситуацию</p><div class="arrow">›</div></div>
+      <div class="panel step"><div class="sn">02</div><h3>Раз в 2 недели</h3><p>Апдейт в чате: что держать, что менять, куда переложить — конкретные рекомендации</p><div class="arrow">›</div></div>
+      <div class="panel step"><div class="sn">03</div><h3>Раз в 2 месяца</h3><p>Созвон 30 минут: разбор изменений, корректировка стратегии</p><div class="arrow">›</div></div>
+      <div class="panel step"><div class="sn">04</div><h3>Вы принимаете решения</h3><p>Все операции — только вы. Ментор советует, а не распоряжается</p></div>
+    </div></div>
+  </div>
+  <!-- mobile vertical fallback -->
+  <div class="wrap"><div class="how-grid-mob">
+    <div class="panel step"><div class="sn">01</div><h3>Онбординг</h3><p>Вы рассказываете о своём портфеле и целях — ментор изучает вашу ситуацию</p></div>
+    <div class="panel step"><div class="sn">02</div><h3>Раз в 2 недели</h3><p>Апдейт в чате: что держать, что менять, куда переложить — конкретные рекомендации</p></div>
+    <div class="panel step"><div class="sn">03</div><h3>Раз в 2 месяца</h3><p>Созвон 30 минут: разбор изменений, корректировка стратегии</p></div>
+    <div class="panel step"><div class="sn">04</div><h3>Вы принимаете решения</h3><p>Все операции — только вы. Ментор советует, а не распоряжается</p></div>
+  </div></div>
+</section>
+
+<!-- ===================== VS ===================== -->
+<section id="vs">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span>Сравнение</span>
+    <h2 class="sec-title reveal-y">Трекинг vs Доверительное управление</h2>
+    <div class="vs-wrap" data-wipe-host>
+      <div class="vs-row vs-head">
+        <div></div>
+        <div class="vs-col-trust">Доверительное управление</div>
+        <div class="vs-col-track">Трекинг</div>
+      </div>
+      <div class="vs-row">
+        <div class="crit">Доступ к кошельку</div>
+        <div class="vs-cell"><span class="mk x">✕</span>Передаёте управляющему</div>
+        <div class="vs-col-track"><div class="vs-cell good"><span class="mk v">✓</span>Кошелёк остаётся у вас</div></div>
+      </div>
+      <div class="vs-row">
+        <div class="crit">Контроль решений</div>
+        <div class="vs-cell"><span class="mk x">✕</span>У управляющего</div>
+        <div class="vs-col-track"><div class="vs-cell good"><span class="mk v">✓</span>У вас</div></div>
+      </div>
+      <div class="vs-row">
+        <div class="crit">Рекомендации</div>
+        <div class="vs-cell"><span class="mk x">✕</span>Отчёты постфактум</div>
+        <div class="vs-col-track"><div class="vs-cell good"><span class="mk v">✓</span>Советы заранее — вы действуете сами</div></div>
+      </div>
+      <div class="vs-row">
+        <div class="crit">Понимание происходящего</div>
+        <div class="vs-cell"><span class="mk x">✕</span>Чёрный ящик</div>
+        <div class="vs-col-track"><div class="vs-cell good"><span class="mk v">✓</span>Вы понимаете каждый шаг</div></div>
+      </div>
+    </div>
+    <p class="vs-tagline reveal-y">Трекинг — это <span class="accent">эффект доверительного управления</span> без необходимости отдавать контроль.</p>
+  </div>
+</section>
+
+<!-- ===================== VALUE ===================== -->
+<section id="value">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span>Ценность</span>
+    <h2 class="sec-title reveal-y">Что вы получите</h2>
+    <div class="val-grid">
+      <div class="panel val reveal-y"><h3>Регулярного эксперта по вашему портфелю</h3><div class="ar"><span class="a">→</span><span>Без необходимости самому следить за рынком</span></div></div>
+      <div class="panel val reveal-y"><h3>Понимание, что делать с активами в режиме реального времени</h3><div class="ar"><span class="a">→</span><span>Раз в 2 недели — чёткие рекомендации в чат</span></div></div>
+      <div class="panel val reveal-y"><h3>Спокойствие за капитал в нестабильные периоды</h3><div class="ar"><span class="a">→</span><span>Ментор сразу сигнализирует, если нужно срочно действовать</span></div></div>
+      <div class="panel val reveal-y"><h3>Стратегию, адаптированную под ваш капитал и цели</h3><div class="ar"><span class="a">→</span><span>Не общие советы, а под вашу конкретную ситуацию</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== RESULTS ===================== -->
+<section id="results">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span>Результаты</span>
+    <h2 class="sec-title reveal-y">Ваши результаты</h2>
+    <div class="res-list">
+      <div class="panel res reveal-y"><span class="dot"></span><p>Портфель под экспертным сопровождением — без передачи доступа к активам</p></div>
+      <div class="panel res reveal-y"><span class="dot"></span><p>Регулярные апдейты вместо тревожного слежения за рынком</p></div>
+      <div class="panel res reveal-y"><span class="dot"></span><p>Уверенность в каждой позиции — даже без времени на анализ</p></div>
+      <div class="panel res reveal-y"><span class="dot"></span><p>Снижение потерь от несвоевременных решений</p></div>
+      <div class="panel res reveal-y"><span class="dot"></span><p>Полный контроль и понимание происходящего с вашим капиталом</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TESTIMONIALS ===================== -->
+<section id="testimonials">
+  <div class="wrap">
+    <span class="eyebrow"><span class="dot"></span>Отзывы</span>
+    <h2 class="sec-title reveal-y">Что говорят инвесторы</h2>
+    <div class="tst-grid">
+      <div class="panel tst">
+        <div class="q">“</div>
+        <p class="body">У меня руководящая должность, постоянные совещания. Нет времени следить за протоколами и новостями. Хочу, чтобы капитал работал — с минимальным вовлечением с моей стороны.</p>
+        <div class="who"><span class="av">С</span><div><div class="nm">Сергей</div><div class="rl">руководитель строительного бизнеса, капитал $150K+</div></div></div>
+      </div>
+      <div class="panel tst">
+        <div class="q">“</div>
+        <p class="body">Мне нравится, что все деньги под моим контролем. Не хочу в фонд. С ментором удобно: он сам порисёрчил и предложил, а я принимаю решение.</p>
+        <div class="who"><span class="av">Д</span><div><div class="nm">Дмитрий</div><div class="rl">предприниматель, капитал $700K</div></div></div>
+      </div>
+      <div class="panel tst">
+        <div class="q">“</div>
+        <p class="body">За время работы с инвестициями в DeFi понял: нужен советник, которому доверяешь, но доступ к кошельку — только у тебя.</p>
+        <div class="who"><span class="av">Д</span><div><div class="nm">Денис</div><div class="rl">предприниматель, капитал $5M+</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PRICING ===================== -->
+<section id="pricing" class="price-sec">
+  <div class="wrap">
+    <span class="eyebrow" style="display:flex;width:max-content;margin-left:auto;margin-right:auto"><span class="dot"></span>Старт</span>
+    <h2 class="sec-title reveal-y" style="text-align:center;max-width:18ch;margin:0 auto 8px">Начните работу с персональным советником</h2>
+    <div class="price-card" data-dive>
+      <div class="pf-head"><div class="dots"><i></i><i></i><i></i></div><span class="pf-title">Подписка · Трекинг</span></div>
+      <div class="price-inner">
+      <span class="price-badge">Premium · DeFi</span>
+      <div class="price-term">12 месяцев</div>
+      <div class="price-val">750 000 ₽</div>
+      <p class="price-note">Полное сопровождение портфеля на год — без передачи доступа к активам.</p>
+      <ul class="price-incl">
+        <li><span class="ck">✓</span>Рекомендации по портфелю раз в 2 недели — в чате</li>
+        <li><span class="ck">✓</span>Созвон с ментором раз в 2 месяца (30 минут)</li>
+        <li><span class="ck">✓</span>Персональный разбор вашего портфеля с учётом риск‑профиля и целей</li>
+        <li><span class="ck">✓</span>Оперативный сигнал, если рынок требует срочного действия</li>
+        <li><span class="ck">✓</span>Кошелёк всегда остаётся у вас — вы не передаёте доступ к активам</li>
+        <li><span class="ck">✓</span>Вводный созвон 1 час — определение целей, разбор портфеля и подготовка стратегии на период подписки</li>
+      </ul>
+      <a class="cta" href="https://t.me/W3A_support_bot" target="_blank" rel="noopener">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21.94 4.3 18.7 19.6c-.24 1.08-.88 1.35-1.78.84l-4.92-3.63-2.37 2.28c-.26.26-.48.48-.99.48l.35-5 9.1-8.22c.4-.35-.08-.55-.62-.2L5.2 13.04l-4.85-1.52c-1.05-.33-1.07-1.05.22-1.56L20.58 2.8c.88-.33 1.65.2 1.36 1.5z"/></svg>
+        Записаться через Telegram
+      </a>
+      <div class="price-contacts">
+        <span class="tg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--accent-light)"><path d="M21.94 4.3 18.7 19.6c-.24 1.08-.88 1.35-1.78.84l-4.92-3.63-2.37 2.28c-.26.26-.48.48-.99.48l.35-5 9.1-8.22c.4-.35-.08-.55-.62-.2L5.2 13.04l-4.85-1.52c-1.05-.33-1.07-1.05.22-1.56L20.58 2.8c.88-.33 1.65.2 1.36 1.5z"/></svg>
+          Telegram
+        </span>
+        <span class="handles"><a href="https://t.me/W3A_support_bot" target="_blank" rel="noopener">@W3A_support_bot</a> · <a href="https://t.me/W3A_support" target="_blank" rel="noopener">@W3A_support</a></span>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">Web3 Academy — Трекинг</footer>
+
+<script>
+(function(){
+  var isDesktop = window.matchMedia('(min-width:982px)').matches;
+  var reduce = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  // Hero headline word-mask split (runs even without scroll libs, lightweight)
+  function splitHero(){
+    var h = document.getElementById('heroline');
+    if(!h) return [];
+    var words = h.textContent.trim().split(/\s+/);
+    h.innerHTML='';
+    var winners=[];
+    words.forEach(function(w,i){
+      var mask=document.createElement('span'); mask.className='wmask';
+      var inner=document.createElement('span'); inner.className='winner'; inner.textContent=w;
+      mask.appendChild(inner); h.appendChild(mask);
+      if(i<words.length-1) h.appendChild(document.createTextNode(' '));
+      winners.push(inner);
+    });
+    return winners;
+  }
+
+  function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+
+  document.addEventListener('DOMContentLoaded', function(){
+    var winners = splitHero();
+
+    // Always: simple hero intro via CSS transition (works without GSAP)
+    winners.forEach(function(el,i){
+      el.style.transform='translateY(118%)';
+      el.style.transition='transform .9s cubic-bezier(.16,1,.3,1) '+(i*0.07+0.15)+'s';
+    });
+    var fades=[].slice.call(document.querySelectorAll('[data-fade]'));
+    fades.forEach(function(el,i){el.style.opacity='0';el.style.transform='translateY(20px)';el.style.transition='opacity .8s ease '+(0.5+i*0.12)+'s, transform .8s cubic-bezier(.16,1,.3,1) '+(0.5+i*0.12)+'s';});
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      winners.forEach(function(el){el.style.transform='translateY(0)';});
+      fades.forEach(function(el){el.style.opacity='1';el.style.transform='translateY(0)';});
+    });});
+
+    // If mobile or reduced motion -> reveal everything via IntersectionObserver, no heavy libs.
+    if(!isDesktop || reduce){
+      var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='none';e.target.style.transition='opacity .7s ease, transform .7s cubic-bezier(.16,1,.3,1)';io.unobserve(e.target);}});},{threshold:.12});
+      // give reveal-y a starting state then observe
+      [].slice.call(document.querySelectorAll('.reveal-y')).forEach(function(el){el.style.opacity='0';el.style.transform='translateY(34px)';io.observe(el);});
+      return;
+    }
+
+    // Desktop premium engine: GSAP + ScrollTrigger + Lenis
+    Promise.all([
+      loadScript('https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js'),
+      loadScript('https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js'),
+      loadScript('https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js')
+    ]).then(initGSAP).catch(fallbackReveal);
+
+    function fallbackReveal(){
+      var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='none';e.target.style.transition='opacity .7s ease, transform .7s cubic-bezier(.16,1,.3,1)';io.unobserve(e.target);}});},{threshold:.12});
+      [].slice.call(document.querySelectorAll('.reveal-y')).forEach(function(el){el.style.opacity='0';el.style.transform='translateY(30px)';io.observe(el);});
+    }
+
+    function initGSAP(){
+      if(!window.gsap||!window.ScrollTrigger){return fallbackReveal();}
+      gsap.registerPlugin(ScrollTrigger);
+
+      // Lenis smooth scroll (desktop only)
+      var lenis=new Lenis({duration:1.1,smoothWheel:true});
+      lenis.on('scroll',ScrollTrigger.update);
+      gsap.ticker.add(function(t){lenis.raf(t*1000);});
+      gsap.ticker.lagSmoothing(0);
+
+      // Generic reveal-y -> rise-in on enter (gsap.from = content visible without JS, no CSS pre-hide)
+      gsap.utils.toArray('section').forEach(function(sec){
+        var items=sec.querySelectorAll('.reveal-y');
+        if(!items.length) return;
+        gsap.from(items,{
+          opacity:0,y:48,duration:.9,ease:'power3.out',stagger:.09,
+          scrollTrigger:{trigger:sec,start:'top 80%'}
+        });
+      });
+
+      // HERO background glows parallax exit
+      gsap.to('.bg-field',{yPercent:18,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+
+      // Count-up stat ($100M+)
+      var cnt=document.querySelector('[data-count]');
+      if(cnt){
+        var target=+cnt.getAttribute('data-count'),pre=cnt.getAttribute('data-prefix')||'',suf=cnt.getAttribute('data-suffix')||'';
+        var obj={v:0};
+        ScrollTrigger.create({trigger:cnt,start:'top 85%',once:true,onEnter:function(){
+          gsap.to(obj,{v:target,duration:1.6,ease:'power2.out',onUpdate:function(){cnt.textContent=pre+Math.round(obj.v)+suf;}});
+        }});
+      }
+
+      // HOW: horizontal pinned deck
+      var pin=document.querySelector('.how-pin'),track=document.querySelector('.how-track');
+      if(pin&&track){
+        var getDist=function(){return track.scrollWidth - pin.clientWidth + 80;};
+        gsap.to(track,{x:function(){return -getDist();},ease:'none',
+          scrollTrigger:{trigger:pin,start:'top 12%',end:function(){return '+='+getDist();},pin:true,scrub:.6,invalidateOnRefresh:true,anticipatePin:1}});
+        // step cards subtle 3D as they move
+        gsap.utils.toArray('.how-track .step').forEach(function(st,i){
+          gsap.from(st,{rotateY:8,opacity:.4,duration:.6,scrollTrigger:{trigger:pin,start:'top 40%'}});
+        });
+      }
+
+      // VS: blinds wipe reveal on the Трекинг column cells
+      gsap.utils.toArray('.vs-col-track .vs-cell').forEach(function(cell,i){
+        gsap.from(cell,{clipPath:'inset(0 100% 0 0)',xPercent:6,opacity:0,duration:.7,ease:'power3.out',
+          scrollTrigger:{trigger:cell,start:'top 88%'}});
+      });
+
+      // PRICING: dive zoom
+      var pc=document.querySelector('[data-dive]');
+      if(pc){
+        gsap.from(pc,{scale:.82,opacity:0,y:60,duration:1,ease:'power3.out',scrollTrigger:{trigger:pc,start:'top 85%'}});
+        gsap.to(pc,{y:-18,ease:'none',scrollTrigger:{trigger:pc,start:'top bottom',end:'bottom top',scrub:true}});
+      }
+
+      // Testimonials: 3D cascade
+      gsap.from('#testimonials .tst',{rotateX:14,y:60,opacity:0,transformPerspective:900,duration:.8,stagger:.12,ease:'power3.out',scrollTrigger:{trigger:'#testimonials .tst-grid',start:'top 80%'}});
+
+      ScrollTrigger.refresh();
+    }
+  });
+})();
+</script>
+</body>
+</html>
